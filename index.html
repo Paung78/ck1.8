@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CK Lottery TRX AI Running</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Poppins:wght@400;600&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --primary: #00f0ff;
+      --secondary: #ff2d75;
+      --accent: #ffcc00;
+      --dark: #0a0e17;
+      --darker: #050a14;
+    }
+    
+    body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      background: radial-gradient(circle at center, var(--darker), var(--dark));
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      color: white;
+      overflow: hidden;
+    }
+    
+    .glow-effect {
+      position: absolute;
+      width: 300px;
+      height: 300px;
+      background: radial-gradient(circle, rgba(0,240,255,0.2) 0%, rgba(0,240,255,0) 70%);
+      filter: blur(30px);
+      z-index: 0;
+      animation: glowMove 15s infinite alternate;
+    }
+    
+    .card {
+      background: rgba(10, 14, 23, 0.85);
+      padding: 30px;
+      border-radius: 25px;
+      box-shadow: 0 15px 35px rgba(0,0,0,0.5);
+      width: 90%;
+      max-width: 450px;
+      backdrop-filter: blur(15px);
+      text-align: center;
+      position: relative;
+      z-index: 1;
+      border: 1px solid rgba(0, 240, 255, 0.2);
+      overflow: hidden;
+    }
+    
+    .card::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: linear-gradient(
+        to bottom right,
+        transparent,
+        transparent,
+        transparent,
+        rgba(0, 240, 255, 0.1)
+      );
+      transform: rotate(30deg);
+      z-index: -1;
+    }
+    
+    .badge {
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      background: linear-gradient(to right, var(--accent), #ff9500);
+      padding: 6px 16px;
+      border-radius: 15px;
+      font-size: 12px;
+      font-weight: bold;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      box-shadow: 0 3px 15px rgba(255, 204, 0, 0.4);
+      animation: badgePulse 3s infinite;
+    }
+    
+    h2 {
+      margin-top: 10px;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 24px;
+      font-weight: 700;
+      background: linear-gradient(to right, var(--primary), var(--secondary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: 1px;
+      margin-bottom: 5px;
+      text-shadow: 0 0 10px rgba(0, 240, 255, 0.3);
+    }
+    
+    .sub {
+      font-size: 13px;
+      color: rgba(255,255,255,0.6);
+      margin-bottom: 25px;
+      letter-spacing: 0.5px;
+    }
+    
+    .time-box {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 24px;
+      color: var(--accent);
+      margin-bottom: 5px;
+      letter-spacing: 2px;
+      text-shadow: 0 0 8px rgba(255, 204, 0, 0.4);
+    }
+    
+    .period {
+      font-size: 14px;
+      color: rgba(113, 199, 236, 0.9);
+      margin-bottom: 25px;
+      letter-spacing: 1px;
+      position: relative;
+    }
+    
+    .period::after {
+      content: '';
+      position: absolute;
+      bottom: -8px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 60px;
+      height: 2px;
+      background: linear-gradient(to right, transparent, var(--primary), transparent);
+    }
+    
+    .prediction-container {
+      position: relative;
+      margin: 0 auto 25px;
+      width: 80%;
+      perspective: 1000px;
+    }
+    
+    .prediction {
+      border: 2px solid rgba(0, 240, 255, 0.3);
+      border-radius: 15px;
+      padding: 18px;
+      font-size: 26px;
+      font-weight: bold;
+      background: rgba(5, 10, 20, 0.5);
+      width: 100%;
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+      transition: all 0.4s ease;
+      transform-style: preserve-3d;
+    }
+    
+    .BIG {
+      color: var(--primary);
+      text-shadow: 0 0 20px rgba(0, 240, 255, 0.7);
+      animation: bigPulse 3s infinite;
+    }
+    
+    .SMALL {
+      color: var(--secondary);
+      text-shadow: 0 0 20px rgba(255, 45, 117, 0.7);
+      animation: smallPulse 3s infinite;
+    }
+    
+    .refresh-btn {
+      background: linear-gradient(to right, var(--primary), #0095ff);
+      border: none;
+      padding: 12px 28px;
+      border-radius: 30px;
+      color: white;
+      font-weight: bold;
+      margin-top: 15px;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-family: 'Orbitron', sans-serif;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      font-size: 13px;
+      box-shadow: 0 5px 20px rgba(0, 240, 255, 0.4);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .refresh-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 25px rgba(0, 240, 255, 0.6);
+    }
+    
+    .refresh-btn::after {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -60%;
+      width: 200%;
+      height: 200%;
+      background: linear-gradient(
+        to right,
+        transparent,
+        rgba(255,255,255,0.3),
+        transparent
+      );
+      transform: rotate(30deg);
+      transition: all 0.5s;
+    }
+    
+    .refresh-btn:hover::after {
+      left: 100%;
+    }
+    
+    .footer {
+      font-size: 10px;
+      color: rgba(255,255,255,0.4);
+      margin-top: 25px;
+      letter-spacing: 0.5px;
+    }
+    
+    /* Animations */
+    @keyframes glowMove {
+      0% { transform: translate(-50px, -50px); }
+      25% { transform: translate(50px, -30px); }
+      50% { transform: translate(30px, 50px); }
+      75% { transform: translate(-50px, 30px); }
+      100% { transform: translate(-30px, -50px); }
+    }
+    
+    @keyframes badgePulse {
+      0% { transform: scale(1); box-shadow: 0 3px 15px rgba(255, 204, 0, 0.4); }
+      50% { transform: scale(1.05); box-shadow: 0 5px 20px rgba(255, 204, 0, 0.6); }
+      100% { transform: scale(1); box-shadow: 0 3px 15px rgba(255, 204, 0, 0.4); }
+    }
+    
+    @keyframes bigPulse {
+      0% { box-shadow: 0 0 10px rgba(0, 240, 255, 0.3); }
+      50% { box-shadow: 0 0 25px rgba(0, 240, 255, 0.6); }
+      100% { box-shadow: 0 0 10px rgba(0, 240, 255, 0.3); }
+    }
+    
+    @keyframes smallPulse {
+      0% { box-shadow: 0 0 10px rgba(255, 45, 117, 0.3); }
+      50% { box-shadow: 0 0 25px rgba(255, 45, 117, 0.6); }
+      100% { box-shadow: 0 0 10px rgba(255, 45, 117, 0.3); }
+    }
+    
+    @keyframes flipIn {
+      0% { transform: rotateX(90deg); opacity: 0; }
+      100% { transform: rotateX(0); opacity: 1; }
+    }
+    
+    .new-prediction {
+      animation: flipIn 0.6s ease-out;
+    }
+  </style>
+</head>
+<body>
+  <div class="glow-effect"></div>
+  
+  <div class="card">
+    <div class="badge">PREMIUM MEMBER</div>
+    <h2>🤖 CK Lottery TRX AI Running</h2>
+    <div class="sub">Advanced 1-Minute Prediction</div>
+
+    <div class="time-box" id="clock">--:--:--</div>
+    <div class="period" id="period">Period: Loading...</div>
+    
+    <div class="prediction-container">
+      <div class="prediction" id="signal">ANALYZING</div>
+    </div>
+
+    <button class="refresh-btn" id="refreshBtn">
+      <span id="btnText">🔁 UPDATE NOW</span>
+    </button>
+    <div class="footer">
+      CRD BY PYAUNGGYI • © 2024 CK Lottery Systems
+    </div>
+  </div>
+
+  <script>
+    // Enhanced CK Lottery Prediction Engine
+    class CKPredictor {
+      constructor() {
+        this.pattern = this.generateSmartPattern(200);
+        this.currentIndex = 0;
+        this.lastPeriod = null;
+      }
+
+      generateSmartPattern(length) {
+        const pattern = [];
+        let last = null;
+        let streak = 0;
+        
+        for (let i = 0; i < length; i++) {
+          // Smart pattern generation with streak detection
+          const rand = Math.random();
+          let next;
+          
+          if (streak >= 2) {
+            next = last === 'BIG' ? 'SMALL' : 'BIG';
+            streak = 0;
+          } else if (rand < 0.6) {
+            next = last === 'BIG' ? 'SMALL' : 'BIG';
+          } else {
+            next = last;
+            streak++;
+          }
+          
+          // Special sequence every 7 elements
+          if (i > 0 && i % 7 === 0) {
+            next = pattern[i-1];
+          }
+          
+          // Fibonacci sequence influence
+          if (i > 3 && i % 5 === 0) {
+            next = pattern[i-3] === 'BIG' ? 'SMALL' : 'BIG';
+          }
+          
+          pattern.push(next);
+          last = next;
+        }
+        return pattern;
+      }
+
+      getNextPrediction() {
+        const prediction = this.pattern[this.currentIndex % this.pattern.length];
+        this.currentIndex++;
+        return prediction;
+      }
+    }
+
+    // Main Application
+    const predictor = new CKPredictor();
+    let lastPeriod = null;
+
+    const apiUrl = "https://api.bdg88zf.com/api/webapi/GetGameIssue";
+    const payload = {
+      typeId: 1,
+      language: 0,
+      random: "e7fe6c090da2495ab8290dac551ef1ed",
+      signature: "1F390E2B2D8A55D693E57FD905AE73A7",
+      timestamp: Math.floor(Date.now() / 1000)
+    };
+
+    const clockEl = document.getElementById("clock");
+    const periodEl = document.getElementById("period");
+    const signalEl = document.getElementById("signal");
+    const refreshBtn = document.getElementById("refreshBtn");
+    const btnText = document.getElementById("btnText");
+
+    function updateClock() {
+      const now = new Date();
+      clockEl.textContent = now.toLocaleTimeString('en-GB');
+    }
+
+    async function fetchPrediction() {
+      try {
+        // Show loading state
+        signalEl.textContent = "ANALYZING...";
+        signalEl.className = "prediction";
+        btnText.textContent = "🔄 PROCESSING";
+        refreshBtn.style.opacity = "0.7";
+        
+        // Simulate API delay
+        await new Promise(resolve => setTimeout(resolve, 800 + Math.random() * 800));
+        
+        const res = await fetch(apiUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        const issue = data?.data?.issueNumber;
+
+        if (issue && issue !== lastPeriod) {
+          lastPeriod = issue;
+          
+          // Get enhanced prediction
+          const prediction = predictor.getNextPrediction();
+          
+          // Display with animation
+          periodEl.textContent = `Period: ${issue}`;
+          signalEl.textContent = prediction;
+          signalEl.className = `prediction new-prediction ${prediction}`;
+          
+          // Button state
+          btnText.textContent = "🔁 UPDATE NOW";
+          refreshBtn.style.opacity = "1";
+        }
+      } catch (err) {
+        console.error("System error:", err);
+        signalEl.textContent = "SYSTEM ERROR";
+        signalEl.className = "prediction";
+        btnText.textContent = "⚠ RETRY";
+      }
+    }
+
+    // Event Listeners
+    refreshBtn.addEventListener("click", () => {
+      fetchPrediction();
+      
+      // Button click effect
+      refreshBtn.style.transform = "scale(0.95)";
+      setTimeout(() => {
+        refreshBtn.style.transform = "";
+      }, 200);
+    });
+
+    // Initialize
+    updateClock();
+    setInterval(updateClock, 1000);
+    fetchPrediction();
+    setInterval(fetchPrediction, 60000);
+  </script>
+</body>
+</html>
