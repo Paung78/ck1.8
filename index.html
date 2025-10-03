@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>CK Lottery TRX AI Running</title>
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Poppins:wght@400;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
   <style>
     :root {
       --primary: #00f0ff;
@@ -26,19 +29,10 @@
       overflow: hidden;
     }
     
-    .glow-effect {
-      position: absolute;
-      width: 300px;
-      height: 300px;
-      background: radial-gradient(circle, rgba(0,240,255,0.2) 0%, rgba(0,240,255,0) 70%);
-      filter: blur(30px);
-      z-index: 0;
-      animation: glowMove 15s infinite alternate;
-    }
-    
-    .card {
+    /* Login Panel Styles */
+    .login-panel {
       background: rgba(10, 14, 23, 0.85);
-      padding: 30px;
+      padding: 40px;
       border-radius: 25px;
       box-shadow: 0 15px 35px rgba(0,0,0,0.5);
       width: 90%;
@@ -51,7 +45,7 @@
       overflow: hidden;
     }
     
-    .card::before {
+    .login-panel::before {
       content: '';
       position: absolute;
       top: -50%;
@@ -84,8 +78,27 @@
       animation: badgePulse 3s infinite;
     }
     
-    h2 {
-      margin-top: 10px;
+    .header {
+      text-align: center;
+      margin-bottom: 25px;
+    }
+    
+    .logo {
+      width: 80px;
+      height: 80px;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 15px;
+      font-size: 32px;
+      color: white;
+      box-shadow: 0 4px 12px rgba(0, 240, 255, 0.3);
+      transform: rotate(10deg);
+    }
+    
+    h1 {
       font-family: 'Orbitron', sans-serif;
       font-size: 24px;
       font-weight: 700;
@@ -97,11 +110,146 @@
       text-shadow: 0 0 10px rgba(0, 240, 255, 0.3);
     }
     
-    .sub {
+    .subtitle {
       font-size: 13px;
       color: rgba(255,255,255,0.6);
       margin-bottom: 25px;
       letter-spacing: 0.5px;
+    }
+    
+    .form-group {
+      margin-bottom: 20px;
+      text-align: left;
+    }
+    
+    label {
+      display: block;
+      font-size: 14px;
+      font-weight: 500;
+      margin-bottom: 8px;
+      color: var(--primary);
+    }
+    
+    input {
+      width: 100%;
+      padding: 14px 16px;
+      background: rgba(5, 10, 20, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      font-size: 15px;
+      color: white;
+      transition: all 0.2s;
+    }
+    
+    input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(0, 240, 255, 0.1);
+    }
+    
+    button {
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(to right, var(--primary), #0095ff);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+      box-shadow: 0 4px 12px rgba(0, 240, 255, 0.3);
+      font-family: 'Orbitron', sans-serif;
+      letter-spacing: 1px;
+    }
+    
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(0, 240, 255, 0.5);
+    }
+    
+    button:active {
+      transform: translateY(0);
+    }
+    
+    #timer {
+      text-align: center;
+      margin-top: 15px;
+      font-size: 14px;
+      color: var(--primary);
+      padding: 12px;
+      background: rgba(5, 10, 20, 0.7);
+      border-radius: 8px;
+      border: 1px solid rgba(0, 240, 255, 0.2);
+    }
+    
+    #content {
+      display: none;
+      margin-top: 20px;
+      padding: 20px;
+      background: rgba(5, 10, 20, 0.7);
+      border-radius: 12px;
+      text-align: center;
+      border: 1px solid rgba(0, 240, 255, 0.2);
+    }
+    
+    .success-icon {
+      color: #00ff88;
+      font-size: 28px;
+      margin-bottom: 12px;
+    }
+    
+    .footer {
+      margin-top: 25px;
+      text-align: center;
+      font-size: 10px;
+      color: rgba(255,255,255,0.4);
+      letter-spacing: 0.5px;
+    }
+    
+    /* Lottery Card Styles */
+    .lottery-card {
+      display: none;
+      background: rgba(10, 14, 23, 0.85);
+      padding: 30px;
+      border-radius: 25px;
+      box-shadow: 0 15px 35px rgba(0,0,0,0.5);
+      width: 90%;
+      max-width: 450px;
+      backdrop-filter: blur(15px);
+      text-align: center;
+      position: relative;
+      z-index: 1;
+      border: 1px solid rgba(0, 240, 255, 0.2);
+      overflow: hidden;
+    }
+    
+    .lottery-card::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: linear-gradient(
+        to bottom right,
+        transparent,
+        transparent,
+        transparent,
+        rgba(0, 240, 255, 0.1)
+      );
+      transform: rotate(30deg);
+      z-index: -1;
+    }
+    
+    .glow-effect {
+      position: absolute;
+      width: 300px;
+      height: 300px;
+      background: radial-gradient(circle, rgba(0,240,255,0.2) 0%, rgba(0,240,255,0) 70%);
+      filter: blur(30px);
+      z-index: 0;
+      animation: glowMove 15s infinite alternate;
     }
     
     .time-box {
@@ -211,13 +359,6 @@
       left: 100%;
     }
     
-    .footer {
-      font-size: 10px;
-      color: rgba(255,255,255,0.4);
-      margin-top: 25px;
-      letter-spacing: 0.5px;
-    }
-    
     /* Animations */
     @keyframes glowMove {
       0% { transform: translate(-50px, -50px); }
@@ -256,12 +397,48 @@
   </style>
 </head>
 <body>
-  <div class="glow-effect"></div>
-  
-  <div class="card">
+  <!-- Login Panel -->
+  <div class="login-panel" id="loginPanel">
+    <div class="badge">PREMIUM</div>
+    
+    <div class="header">
+      <div class="logo">
+        <i class="fas fa-robot"></i>
+      </div>
+      <h1>Lottery Tricks Ai Predition</h1>
+      <div class="subtitle">Intelligent Forecast System</div>
+    </div>
+    
+    <div class="form-group">
+      <label for="keyInput">Access Key</label>
+      <input type="text" id="keyInput" placeholder="Enter your premium access key">
+    </div>
+    
+    <button onclick="activateKey()">
+      <i class="fas fa-key"></i> ACTIVATE ACCESS
+    </button>
+    
+    <div id="timer"></div>
+    
+    <div id="content">
+      <div class="success-icon">
+        <i class="fas fa-check-circle"></i>
+      </div>
+      <div style="margin-bottom: 15px; font-weight: 500;">Premium Access Granted!</div>
+      <button onclick="showPredictionPage()" style="background: linear-gradient(to right, #00ff88, #00cc66);">
+        <i class="fas fa-chart-line"></i> VIEW PREDICTIONS
+      </button>
+    </div>
+    
+    <div class="footer">CREDITS BY PYAUNGGYI</div>
+  </div>
+
+  <!-- Lottery Card -->
+  <div class="lottery-card" id="lotteryCard">
+    <div class="glow-effect"></div>
     <div class="badge">PREMIUM MEMBER</div>
     <h2>🤖 CK Lottery TRX AI Running</h2>
-    <div class="sub">Advanced 1-Minute Prediction</div>
+    <div class="subtitle">Advanced 1-Minute Prediction</div>
 
     <div class="time-box" id="clock">--:--:--</div>
     <div class="period" id="period">Period: Loading...</div>
@@ -279,139 +456,252 @@
   </div>
 
   <script>
-    // Enhanced CK Lottery Prediction Engine
-    class CKPredictor {
-      constructor() {
-        this.pattern = this.generateSmartPattern(200);
-        this.currentIndex = 0;
-        this.lastPeriod = null;
-      }
-
-      generateSmartPattern(length) {
-        const pattern = [];
-        let last = null;
-        let streak = 0;
-        
-        for (let i = 0; i < length; i++) {
-          // Smart pattern generation with streak detection
-          const rand = Math.random();
-          let next;
-          
-          if (streak >= 2) {
-            next = last === 'BIG' ? 'SMALL' : 'BIG';
-            streak = 0;
-          } else if (rand < 0.6) {
-            next = last === 'BIG' ? 'SMALL' : 'BIG';
-          } else {
-            next = last;
-            streak++;
-          }
-          
-          // Special sequence every 7 elements
-          if (i > 0 && i % 7 === 0) {
-            next = pattern[i-1];
-          }
-          
-          // Fibonacci sequence influence
-          if (i > 3 && i % 5 === 0) {
-            next = pattern[i-3] === 'BIG' ? 'SMALL' : 'BIG';
-          }
-          
-          pattern.push(next);
-          last = next;
-        }
-        return pattern;
-      }
-
-      getNextPrediction() {
-        const prediction = this.pattern[this.currentIndex % this.pattern.length];
-        this.currentIndex++;
-        return prediction;
-      }
-    }
-
-    // Main Application
-    const predictor = new CKPredictor();
-    let lastPeriod = null;
-
-    const apiUrl = "https://api.bdg88zf.com/api/webapi/GetGameIssue";
-    const payload = {
-      typeId: 1,
-      language: 0,
-      random: "e7fe6c090da2495ab8290dac551ef1ed",
-      signature: "1F390E2B2D8A55D693E57FD905AE73A7",
-      timestamp: Math.floor(Date.now() / 1000)
+    // Firebase Configuration
+    const firebaseConfig = {
+      apiKey: "AIzaSyAy3QvFmhKiOX38MZiINfZq2yYXGhb7uL8",
+      authDomain: "ck-adm.firebaseapp.com",
+      databaseURL: "https://ck-adm-default-rtdb.europe-west1.firebasedatabase.app/",
+      projectId: "ck-adm",
+      storageBucket: "ck-adm.appspot.com",
+      messagingSenderId: "192822942347",
+      appId: "1:192822942347:web:f27eee393e16c84544528e"
     };
 
-    const clockEl = document.getElementById("clock");
-    const periodEl = document.getElementById("period");
-    const signalEl = document.getElementById("signal");
-    const refreshBtn = document.getElementById("refreshBtn");
-    const btnText = document.getElementById("btnText");
+    // Initialize Firebase
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
 
-    function updateClock() {
-      const now = new Date();
-      clockEl.textContent = now.toLocaleTimeString('en-GB');
-    }
+    // Global Variables
+    let expireTime = parseInt(localStorage.getItem('expireTime')) || 0;
+    let timerInterval;
 
-    async function fetchPrediction() {
-      try {
-        // Show loading state
-        signalEl.textContent = "ANALYZING...";
-        signalEl.className = "prediction";
-        btnText.textContent = "🔄 PROCESSING";
-        refreshBtn.style.opacity = "0.7";
-        
-        // Simulate API delay
-        await new Promise(resolve => setTimeout(resolve, 800 + Math.random() * 800));
-        
-        const res = await fetch(apiUrl, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload)
-        });
-        const data = await res.json();
-        const issue = data?.data?.issueNumber;
-
-        if (issue && issue !== lastPeriod) {
-          lastPeriod = issue;
-          
-          // Get enhanced prediction
-          const prediction = predictor.getNextPrediction();
-          
-          // Display with animation
-          periodEl.textContent = `Period: ${issue}`;
-          signalEl.textContent = prediction;
-          signalEl.className = `prediction new-prediction ${prediction}`;
-          
-          // Button state
-          btnText.textContent = "🔁 UPDATE NOW";
-          refreshBtn.style.opacity = "1";
-        }
-      } catch (err) {
-        console.error("System error:", err);
-        signalEl.textContent = "SYSTEM ERROR";
-        signalEl.className = "prediction";
-        btnText.textContent = "⚠ RETRY";
+    // Login Page Functions
+    function activateKey() {
+      const key = document.getElementById('keyInput').value.trim().toUpperCase();
+      if (!key) {
+        alert("Please enter a key");
+        return;
       }
+
+      // Show loading state
+      const btn = document.querySelector('.login-panel button');
+      const originalText = btn.innerHTML;
+      btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> VERIFYING...';
+      btn.disabled = true;
+
+      db.ref('keys/' + key).once('value').then(snapshot => {
+        btn.innerHTML = originalText;
+        btn.disabled = false;
+        
+        if (snapshot.exists()) {
+          const data = snapshot.val();
+          if (data.used) {
+            alert("This key is already used!");
+            return;
+          }
+          
+          const extraTime = data.duration * 60 * 1000;
+          expireTime = Math.max(Date.now(), expireTime) + extraTime;
+          localStorage.setItem('expireTime', expireTime);
+          
+          db.ref('keys/' + key).update({ used: true });
+          
+          // Show success
+          document.getElementById('content').style.display = 'block';
+          alert(`Key Activated! Added ${data.duration} minutes`);
+          startSession();
+        } else {
+          alert("Invalid Key");
+        }
+      }).catch(error => {
+        btn.innerHTML = originalText;
+        btn.disabled = false;
+        alert("Connection error. Please try again.");
+        console.error(error);
+      });
     }
 
-    // Event Listeners
-    refreshBtn.addEventListener("click", () => {
-      fetchPrediction();
+    function startSession() {
+      if (timerInterval) clearInterval(timerInterval);
+      updateTimer();
+      timerInterval = setInterval(updateTimer, 1000);
+    }
+
+    function updateTimer() {
+      const now = Date.now();
+      const remaining = expireTime - now;
       
-      // Button click effect
-      refreshBtn.style.transform = "scale(0.95)";
-      setTimeout(() => {
-        refreshBtn.style.transform = "";
-      }, 200);
-    });
+      if (remaining <= 0) {
+        clearInterval(timerInterval);
+        document.getElementById('timer').textContent = "Premium expired";
+        document.getElementById('content').style.display = 'none';
+        localStorage.removeItem('expireTime');
+        // Auto redirect to login when premium expires
+        showLoginPage();
+        return;
+      }
+      
+      const hours = Math.floor(remaining / (1000 * 60 * 60));
+      const minutes = Math.floor((remaining % (1000 * 60 * 60)) / (1000 * 60));
+      const seconds = Math.floor((remaining % (1000 * 60)) / 1000);
+      
+      document.getElementById('timer').textContent = `Premium expires in: ${hours}h ${minutes}m ${seconds}s`;
+    }
+
+    function showPredictionPage() {
+      document.getElementById('loginPanel').style.display = 'none';
+      document.getElementById('lotteryCard').style.display = 'block';
+      initializeLotterySystem();
+    }
+
+    function showLoginPage() {
+      document.getElementById('lotteryCard').style.display = 'none';
+      document.getElementById('loginPanel').style.display = 'block';
+    }
 
     // Initialize
-    updateClock();
-    setInterval(updateClock, 1000);
-    fetchPrediction();
-    setInterval(fetchPrediction, 60000);
+    if (expireTime && Date.now() < expireTime) {
+      // If session is active, show success content
+      document.getElementById('content').style.display = 'block';
+      startSession();
+    }
+
+    // Lottery System Code
+    function initializeLotterySystem() {
+      // Enhanced CK Lottery Prediction Engine
+      class CKPredictor {
+        constructor() {
+          this.pattern = this.generateSmartPattern(200);
+          this.currentIndex = 0;
+          this.lastPeriod = null;
+        }
+
+        generateSmartPattern(length) {
+          const pattern = [];
+          let last = null;
+          let streak = 0;
+          
+          for (let i = 0; i < length; i++) {
+            // Smart pattern generation with streak detection
+            const rand = Math.random();
+            let next;
+            
+            if (streak >= 2) {
+              next = last === 'BIG' ? 'SMALL' : 'BIG';
+              streak = 0;
+            } else if (rand < 0.6) {
+              next = last === 'BIG' ? 'SMALL' : 'BIG';
+            } else {
+              next = last;
+              streak++;
+            }
+            
+            // Special sequence every 7 elements
+            if (i > 0 && i % 7 === 0) {
+              next = pattern[i-1];
+            }
+            
+            // Fibonacci sequence influence
+            if (i > 3 && i % 5 === 0) {
+              next = pattern[i-3] === 'BIG' ? 'SMALL' : 'BIG';
+            }
+            
+            pattern.push(next);
+            last = next;
+          }
+          return pattern;
+        }
+
+        getNextPrediction() {
+          const prediction = this.pattern[this.currentIndex % this.pattern.length];
+          this.currentIndex++;
+          return prediction;
+        }
+      }
+
+      // Main Application
+      const predictor = new CKPredictor();
+      let lastPeriod = null;
+
+      const apiUrl = "https://api.bdg88zf.com/api/webapi/GetGameIssue";
+      const payload = {
+        typeId: 1,
+        language: 0,
+        random: "e7fe6c090da2495ab8290dac551ef1ed",
+        signature: "1F390E2B2D8A55D693E57FD905AE73A7",
+        timestamp: Math.floor(Date.now() / 1000)
+      };
+
+      const clockEl = document.getElementById("clock");
+      const periodEl = document.getElementById("period");
+      const signalEl = document.getElementById("signal");
+      const refreshBtn = document.getElementById("refreshBtn");
+      const btnText = document.getElementById("btnText");
+
+      function updateClock() {
+        const now = new Date();
+        clockEl.textContent = now.toLocaleTimeString('en-GB');
+      }
+
+      async function fetchPrediction() {
+        try {
+          // Show loading state
+          signalEl.textContent = "ANALYZING...";
+          signalEl.className = "prediction";
+          btnText.textContent = "🔄 PROCESSING";
+          refreshBtn.style.opacity = "0.7";
+          
+          // Simulate API delay
+          await new Promise(resolve => setTimeout(resolve, 800 + Math.random() * 800));
+          
+          const res = await fetch(apiUrl, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          const data = await res.json();
+          const issue = data?.data?.issueNumber;
+
+          if (issue && issue !== lastPeriod) {
+            lastPeriod = issue;
+            
+            // Get enhanced prediction
+            const prediction = predictor.getNextPrediction();
+            
+            // Display with animation
+            periodEl.textContent = `Period: ${issue}`;
+            signalEl.textContent = prediction;
+            signalEl.className = `prediction new-prediction ${prediction}`;
+            
+            // Button state
+            btnText.textContent = "🔁 UPDATE NOW";
+            refreshBtn.style.opacity = "1";
+          }
+        } catch (err) {
+          console.error("System error:", err);
+          signalEl.textContent = "SYSTEM ERROR";
+          signalEl.className = "prediction";
+          btnText.textContent = "⚠ RETRY";
+        }
+      }
+
+      // Event Listeners
+      refreshBtn.addEventListener("click", () => {
+        fetchPrediction();
+        
+        // Button click effect
+        refreshBtn.style.transform = "scale(0.95)";
+        setTimeout(() => {
+          refreshBtn.style.transform = "";
+        }, 200);
+      });
+
+      // Initialize
+      updateClock();
+      setInterval(updateClock, 1000);
+      fetchPrediction();
+      setInterval(fetchPrediction, 60000);
+    }
   </script>
 </body>
 </html>
